@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Parking App — API Tester</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, sans-serif; background: #f0f2f5; color: #222; }
+
+    header {
+      background: #1565C0; color: white; padding: 20px 32px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    header h1 { font-size: 22px; }
+    header p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+
+    .layout { display: flex; height: calc(100vh - 72px); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px; background: white; border-right: 1px solid #ddd;
+      overflow-y: auto; flex-shrink: 0;
+    }
+    .sidebar-section { padding: 12px 16px 4px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
+    .sidebar-btn {
+      display: block; width: 100%; text-align: left; padding: 10px 16px;
+      border: none; background: none; cursor: pointer; font-size: 14px;
+      color: #333; border-left: 3px solid transparent;
+    }
+    .sidebar-btn:hover { background: #f0f4ff; }
+    .sidebar-btn.active { background: #e8eeff; border-left-color: #1565C0; color: #1565C0; font-weight: 600; }
+    .method { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
+      border-radius: 3px; margin-right: 6px; }
+    .GET { background: #e3f2fd; color: #1565C0; }
+    .POST { background: #e8f5e9; color: #2e7d32; }
+    .DELETE { background: #ffebee; color: #c62828; }
+    .PUT { background: #fff3e0; color: #e65100; }
+
+    /* Main content */
+    .main { flex: 1; overflow-y: auto; padding: 24px; display: flex; gap: 24px; }
+    .panel { background: white; border-radius: 10px; padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .left-panel { flex: 1; min-width: 0; }
+    .right-panel { width: 400px; flex-shrink: 0; }
+
+    h2 { font-size: 18px; margin-bottom: 4px; }
+    .desc { color: #666; font-size: 14px; margin-bottom: 20px; }
+    .url-bar { background: #f5f5f5; border-radius: 6px; padding: 10px 14px;
+      font-size: 13px; font-family: monospace; color: #444; margin-bottom: 20px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #ddd;
+      border-radius: 6px; font-size: 14px; margin-bottom: 14px;
+      font-family: inherit; background: white;
+    }
+    textarea { height: 80px; resize: vertical; font-family: monospace; font-size: 13px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1565C0; }
+
+    .hint { font-size: 12px; color: #888; margin-top: -10px; margin-bottom: 14px; }
+
+    .send-btn {
+      background: #1565C0; color: white; border: none; padding: 11px 28px;
+      border-radius: 7px; font-size: 15px; font-weight: 600; cursor: pointer;
+      width: 100%;
+    }
+    .send-btn:hover { background: #0d47a1; }
+    .send-btn:disabled { background: #90a4ae; cursor: not-allowed; }
+
+    /* Response */
+    .response-label { font-size: 13px; font-weight: 700; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; }
+    .status-badge { padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+    .status-ok { background: #e8f5e9; color: #2e7d32; }
+    .status-err { background: #ffebee; color: #c62828; }
+    .response-box {
+      background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 16px;
+      font-family: monospace; font-size: 13px; white-space: pre-wrap;
+      min-height: 120px; max-height: 500px; overflow-y: auto; line-height: 1.6;
+    }
+    .response-box.empty { color: #6c7086; font-style: italic; }
+
+    .token-bar {
+      background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px;
+      padding: 10px 14px; font-size: 12px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .token-bar span { font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .clear-token { border: none; background: none; color: #e65100; cursor: pointer; font-size: 12px; margin-left: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🅿️ Parking App — API Tester</h1>
+    <p>Click a request on the left → Fill in the fields → Press Send</p>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">Auth</div>
+    <button class="sidebar-btn active" onclick="load('login')"><span class="method POST">POST</span>Login</button>
+    <button class="sidebar-btn" onclick="load('register')"><span class="method POST">POST</span>Register Employee</button>
+    <button class="sidebar-btn" onclick="load('otp_request')"><span class="method POST">POST</span>OTP Request</button>
+    <button class="sidebar-btn" onclick="load('otp_verify')"><span class="method POST">POST</span>OTP Verify</button>
+    <button class="sidebar-btn" onclick="load('sa_login')"><span class="method POST">POST</span>Super Admin Login</button>
+
+    <div class="sidebar-section">Employee</div>
+    <button class="sidebar-btn" onclick="load('me')"><span class="method GET">GET</span>My Profile</button>
+    <button class="sidebar-btn" onclick="load('floors')"><span class="method GET">GET</span>List Floors</button>
+    <button class="sidebar-btn" onclick="load('slots')"><span class="method GET">GET</span>Slots on Floor</button>
+    <button class="sidebar-btn" onclick="load('checkin')"><span class="method POST">POST</span>Check In</button>
+    <button class="sidebar-btn" onclick="load('uncheck')"><span class="method DELETE">DEL</span>Uncheck Slot</button>
+
+    <div class="sidebar-section">Admin</div>
+    <button class="sidebar-btn" onclick="load('admin_login')"><span class="method POST">POST</span>Admin Login</button>
+    <button class="sidebar-btn" onclick="load('registrations')"><span class="method GET">GET</span>Pending Registrations</button>
+    <button class="sidebar-btn" onclick="load('approve')"><span class="method POST">POST</span>Approve Employee</button>
+    <button class="sidebar-btn" onclick="load('add_slot')"><span class="method POST">POST</span>Add Slot</button>
+    <button class="sidebar-btn" onclick="load('delete_slot')"><span class="method DELETE">DEL</span>Delete Slot</button>
+    <button class="sidebar-btn" onclick="load('add_helper')"><span class="method POST">POST</span>Add Service Helper</button>
+    <button class="sidebar-btn" onclick="load('unreg_list')"><span class="method GET">GET</span>Unregistered Parking</button>
+    <button class="sidebar-btn" onclick="load('unreg_clear')"><span class="method DELETE">DEL</span>Unmark Slot</button>
+
+    <div class="sidebar-section">Service Helper</div>
+    <button class="sidebar-btn" onclick="load('sh_slots')"><span class="method GET">GET</span>Floor Slots</button>
+    <button class="sidebar-btn" onclick="load('sh_flag')"><span class="method POST">POST</span>Flag Slot</button>
+    <button class="sidebar-btn" onclick="load('sh_edit')"><span class="method PUT">PUT</span>Edit Flag</button>
+    <button class="sidebar-btn" onclick="load('sh_undo')"><span class="method DELETE">DEL</span>Undo Flag</button>
+
+    <div class="sidebar-section">Super Admin</div>
+    <button class="sidebar-btn" onclick="load('sa_locations')"><span class="method GET">GET</span>All Locations</button>
+    <button class="sidebar-btn" onclick="load('sa_add_location')"><span class="method POST">POST</span>Add Location</button>
+    <button class="sidebar-btn" onclick="load('sa_employees')"><span class="method GET">GET</span>All Employees</button>
+    <button class="sidebar-btn" onclick="load('sa_make_admin')"><span class="method POST">POST</span>Make Admin</button>
+
+    <div class="sidebar-section">Dev Tools</div>
+    <button class="sidebar-btn" onclick="load('dev_status')"><span class="method GET">GET</span>DB Status</button>
+    <button class="sidebar-btn" onclick="load('dev_seed')"><span class="method POST">POST</span>Seed Test Data</button>
+    <button class="sidebar-btn" onclick="load('dev_reset')"><span class="method POST">POST</span>Midnight Reset</button>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="panel left-panel">
+      <div id="token-bar" class="token-bar" style="display:none">
+        🔑 <strong style="margin:0 8px">Token:</strong>
+        <span id="token-preview"></span>
+        <button class="clear-token" onclick="clearToken()">✕ Clear</button>
+      </div>
+
+      <h2 id="title">Login</h2>
+      <p class="desc" id="desc">Log in as an employee or admin using email and password.</p>
+      <div class="url-bar" id="url-bar">POST http://localhost:3000/api/auth/login</div>
+      <div id="fields"></div>
+      <button class="send-btn" id="send-btn" onclick="send()">Send Request</button>
+    </div>
+
+    <div class="panel right-panel">
+      <div class="response-label">
+        Response
+        <span class="status-badge" id="status-badge"></span>
+      </div>
+      <div class="response-box empty" id="response-box">
+        Press "Send Request" to see the response here.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE = 'http://localhost:3000/api';
+let token = localStorage.getItem('parking_token') || null;
+let currentConfig = null;
+
+const CONFIGS = {
+  login: {
+    title: 'Login (Employee / Admin)',
+    desc: 'Log in with email and password. Your token will be saved automatically.',
+    method: 'POST', url: '/auth/login',
+    fields: [
+      { id: 'email', label: 'Email', type: 'text', default: 'alice@company.com' },
+      { id: 'password', label: 'Password', type: 'password', default: 'Password@1' },
+    ],
+    body: (f) => ({ email: f.email, password: f.password })
+  },
+  admin_login: {
+    title: 'Admin Login',
+    desc: 'Log in as admin. Use bob@company.com to test.',
+    method: 'POST', url: '/auth/login',
+    fields: [
+      { id: 'email', label: 'Email', type: 'text', default: 'bob@company.com' },
+      { id: 'password', label: 'Password', type: 'password', default: 'Password@1' },
+    ],
+    body: (f) => ({ email: f.email, password: f.password })
+  },
+  register: {
+    title: 'Register New Employee',
+    desc: 'Submit a new employee registration. It will be pending until admin approves.',
+    method: 'POST', url: '/auth/register',
+    fields: [
+      { id: 'employee_code', label: 'Employee ID', type: 'text', default: 'EMP002' },
+      { id: 'name', label: 'Full Name', type: 'text', default: 'John Smith' },
+      { id: 'email', label: 'Email', type: 'text', default: 'john@company.com' },
+      { id: 'password', label: 'Password', type: 'password', default: 'Password@1' },
+      { id: 'location_id', label: 'Location ID (use 1 for HQ Office)', type: 'text', default: '1' },
+    ],
+    body: (f) => ({ employee_code: f.employee_code, name: f.name, email: f.email, password: f.password, location_id: Number(f.location_id) })
+  },
+  otp_request: {
+    title: 'OTP Request (Service Helper)',
+    desc: 'Request an OTP for a service helper phone number. In local testing the OTP is always 123456.',
+    method: 'POST', url: '/auth/otp/request',
+    fields: [{ id: 'phone_number', label: 'Phone Number', type: 'text', default: '9999999999' }],
+    body: (f) => ({ phone_number: f.phone_number })
+  },
+  otp_verify: {
+    title: 'OTP Verify (Service Helper)',
+    desc: 'Verify OTP to get a 2-hour session token.',
+    method: 'POST', url: '/auth/otp/verify',
+    fields: [
+      { id: 'phone_number', label: 'Phone Number', type: 'text', default: '9999999999' },
+      { id: 'otp', label: 'OTP', type: 'text', default: '123456' },
+    ],
+    body: (f) => ({ phone_number: f.phone_number, otp: f.otp })
+  },
+  sa_login: {
+    title: 'Super Admin Login',
+    desc: 'Login as super admin using username and password.',
+    method: 'POST', url: '/super-admin/login',
+    fields: [
+      { id: 'username', label: 'Username', type: 'text', default: 'superadmin' },
+      { id: 'password', label: 'Password', type: 'password', default: 'Admin@123' },
+    ],
+    body: (f) => ({ username: f.username, password: f.password })
+  },
+  me: {
+    title: 'My Profile',
+    desc: 'Get the logged-in employee\'s profile details. Requires login first.',
+    method: 'GET', url: '/me', auth: true, fields: [],
+    body: () => null
+  },
+  floors: {
+    title: 'List Floors',
+    desc: 'Get all floors at the employee\'s location.',
+    method: 'GET', url: '/floors', auth: true, fields: [],
+    body: () => null
+  },
+  slots: {
+    title: 'Slots on a Floor',
+    desc: 'Get all slots on a specific floor. Floor ID 1 = Floor 1 in HQ Office.',
+    method: 'GET', url: '/floors/1/slots', auth: true,
+    fields: [{ id: 'floor_id', label: 'Floor ID', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/floors/${f.floor_id}/slots`
+  },
+  checkin: {
+    title: 'Check In to a Slot',
+    desc: 'Check in to a free slot. Slot IDs: check the slot list first. A1 is usually slot 1.',
+    method: 'POST', url: '/slots/1/checkin', auth: true,
+    fields: [{ id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/slots/${f.slot_id}/checkin`
+  },
+  uncheck: {
+    title: 'Uncheck / Release Slot',
+    desc: 'Release a slot you are currently checked into.',
+    method: 'DELETE', url: '/slots/1/checkin', auth: true,
+    fields: [{ id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/slots/${f.slot_id}/checkin`
+  },
+  registrations: {
+    title: 'Pending Registrations',
+    desc: 'Admin: see all employees waiting for approval at your location.',
+    method: 'GET', url: '/admin/registrations', auth: true, fields: [],
+    body: () => null
+  },
+  approve: {
+    title: 'Approve Employee Registration',
+    desc: 'Admin: approve a pending employee. Find the employee ID from the Pending Registrations list.',
+    method: 'POST', url: '/admin/registrations/2/approve', auth: true,
+    fields: [{ id: 'emp_id', label: 'Employee ID (from registrations list)', type: 'text', default: '2' }],
+    body: () => null,
+    urlFn: (f) => `/admin/registrations/${f.emp_id}/approve`
+  },
+  add_slot: {
+    title: 'Add a New Slot',
+    desc: 'Admin: add a new slot to a floor.',
+    method: 'POST', url: '/admin/floors/1/slots', auth: true,
+    fields: [
+      { id: 'floor_id', label: 'Floor ID', type: 'text', default: '1' },
+      { id: 'slot_code', label: 'Slot Code (e.g. B1)', type: 'text', default: 'B1' },
+    ],
+    body: (f) => ({ slot_code: f.slot_code }),
+    urlFn: (f) => `/admin/floors/${f.floor_id}/slots`
+  },
+  delete_slot: {
+    title: 'Delete a Slot',
+    desc: 'Admin: permanently remove a slot. All employees will be notified.',
+    method: 'DELETE', url: '/admin/slots/1', auth: true,
+    fields: [{ id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/admin/slots/${f.slot_id}`
+  },
+  add_helper: {
+    title: 'Add Service Helper',
+    desc: 'Admin: add a new service helper by phone number and name.',
+    method: 'POST', url: '/admin/service-helpers', auth: true,
+    fields: [
+      { id: 'name', label: 'Name', type: 'text', default: 'David Helper' },
+      { id: 'phone_number', label: 'Phone Number', type: 'text', default: '8888888888' },
+    ],
+    body: (f) => ({ name: f.name, phone_number: f.phone_number })
+  },
+  unreg_list: {
+    title: 'Unregistered Parking (Admin)',
+    desc: 'Admin: see all unregistered parking reports for a date.',
+    method: 'GET', url: '/admin/unregistered-parking', auth: true,
+    fields: [{ id: 'date', label: 'Date', type: 'text', default: new Date().toISOString().split('T')[0] }],
+    body: () => null,
+    urlFn: (f) => `/admin/unregistered-parking?date=${f.date}`
+  },
+  unreg_clear: {
+    title: 'Unmark Unregistered Slot',
+    desc: 'Admin: clear an unregistered parking flag. Slot becomes free again.',
+    method: 'DELETE', url: '/admin/unregistered-parking/1', auth: true,
+    fields: [{ id: 'record_id', label: 'Record ID (from unregistered list)', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/admin/unregistered-parking/${f.record_id}`
+  },
+  sh_slots: {
+    title: 'Floor Slots (Service Helper)',
+    desc: 'Service Helper: see all slots on a floor including flagged ones.',
+    method: 'GET', url: '/sh/floors/1/slots', auth: true,
+    fields: [{ id: 'floor_id', label: 'Floor ID', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/sh/floors/${f.floor_id}/slots`
+  },
+  sh_flag: {
+    title: 'Flag Slot as Unregistered',
+    desc: 'Service Helper: mark a slot as unregistered parking and enter the vehicle number.',
+    method: 'POST', url: '/sh/slots/1/flag', auth: true,
+    fields: [
+      { id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' },
+      { id: 'vehicle_number', label: 'Vehicle Number', type: 'text', default: 'KA01AB1234' },
+    ],
+    body: (f) => ({ vehicle_number: f.vehicle_number }),
+    urlFn: (f) => `/sh/slots/${f.slot_id}/flag`
+  },
+  sh_edit: {
+    title: 'Edit Flag Vehicle Number',
+    desc: 'Service Helper: correct the vehicle number on a flagged slot.',
+    method: 'PUT', url: '/sh/slots/1/flag', auth: true,
+    fields: [
+      { id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' },
+      { id: 'vehicle_number', label: 'Corrected Vehicle Number', type: 'text', default: 'KA01XY9999' },
+    ],
+    body: (f) => ({ vehicle_number: f.vehicle_number }),
+    urlFn: (f) => `/sh/slots/${f.slot_id}/flag`
+  },
+  sh_undo: {
+    title: 'Undo Flag',
+    desc: 'Service Helper: remove the unregistered parking flag from a slot.',
+    method: 'DELETE', url: '/sh/slots/1/flag', auth: true,
+    fields: [{ id: 'slot_id', label: 'Slot ID (number)', type: 'text', default: '1' }],
+    body: () => null,
+    urlFn: (f) => `/sh/slots/${f.slot_id}/flag`
+  },
+  sa_locations: {
+    title: 'All Locations (Super Admin)',
+    desc: 'Super Admin: see all office locations.',
+    method: 'GET', url: '/super-admin/locations', auth: true, fields: [],
+    body: () => null
+  },
+  sa_add_location: {
+    title: 'Add Location (Super Admin)',
+    desc: 'Super Admin: create a new office location.',
+    method: 'POST', url: '/super-admin/locations', auth: true,
+    fields: [{ id: 'name', label: 'Location Name', type: 'text', default: 'Bangalore Office' }],
+    body: (f) => ({ name: f.name })
+  },
+  sa_employees: {
+    title: 'All Employees (Super Admin)',
+    desc: 'Super Admin: see all employees across all locations.',
+    method: 'GET', url: '/super-admin/employees', auth: true, fields: [],
+    body: () => null
+  },
+  sa_make_admin: {
+    title: 'Make Employee Admin',
+    desc: 'Super Admin: assign an employee as admin for a location.',
+    method: 'POST', url: '/super-admin/employees/1/make-admin', auth: true,
+    fields: [
+      { id: 'emp_id', label: 'Employee ID', type: 'text', default: '1' },
+      { id: 'location_id', label: 'Location ID', type: 'text', default: '1' },
+    ],
+    body: (f) => ({ location_id: Number(f.location_id) }),
+    urlFn: (f) => `/super-admin/employees/${f.emp_id}/make-admin`
+  },
+  dev_status: {
+    title: 'Database Status',
+    desc: 'See a quick overview of what\'s in the database right now.',
+    method: 'GET', url: '/dev/status', fields: [],
+    body: () => null
+  },
+  dev_seed: {
+    title: 'Seed Test Data',
+    desc: 'Create sample data: 1 location, 2 employees, 1 admin, 5 slots, 1 service helper.',
+    method: 'POST', url: '/dev/seed', fields: [],
+    body: () => null
+  },
+  dev_reset: {
+    title: 'Midnight Reset',
+    desc: 'Simulate the 11:59pm reset — clears all active check-ins.',
+    method: 'POST', url: '/dev/reset', fields: [],
+    body: () => null
+  },
+};
+
+function load(key) {
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const config = CONFIGS[key];
+  currentConfig = { ...config, key };
+
+  document.getElementById('title').textContent = config.title;
+  document.getElementById('desc').textContent = config.desc;
+  document.getElementById('url-bar').textContent = `${config.method} http://localhost:3000/api${config.url}`;
+
+  // Render fields
+  const fields = document.getElementById('fields');
+  fields.innerHTML = '';
+  (config.fields || []).forEach(f => {
+    fields.innerHTML += `
+      <label for="f_${f.id}">${f.label}</label>
+      <input id="f_${f.id}" type="${f.type}" value="${f.default || ''}" />
+    `;
+  });
+
+  // Clear response
+  const box = document.getElementById('response-box');
+  box.textContent = 'Press "Send Request" to see the response here.';
+  box.className = 'response-box empty';
+  document.getElementById('status-badge').textContent = '';
+  document.getElementById('status-badge').className = 'status-badge';
+
+  updateTokenBar();
+}
+
+function updateTokenBar() {
+  const bar = document.getElementById('token-bar');
+  if (token) {
+    bar.style.display = 'flex';
+    document.getElementById('token-preview').textContent = token.substring(0, 40) + '...';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+function clearToken() {
+  token = null;
+  localStorage.removeItem('parking_token');
+  updateTokenBar();
+}
+
+async function send() {
+  const config = currentConfig;
+  if (!config) return;
+
+  const fieldValues = {};
+  (config.fields || []).forEach(f => {
+    fieldValues[f.id] = document.getElementById(`f_${f.id}`)?.value || '';
+  });
+
+  const url = BASE + (config.urlFn ? config.urlFn(fieldValues) : config.url);
+  const body = config.body ? config.body(fieldValues) : null;
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (config.auth && token) headers['Authorization'] = `Bearer ${token}`;
+
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('send-btn').textContent = 'Sending...';
+
+  try {
+    const res = await fetch(url, {
+      method: config.method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    const data = await res.json();
+
+    // Auto-save token if login response
+    if (data.token) {
+      token = data.token;
+      localStorage.setItem('parking_token', token);
+      updateTokenBar();
+    }
+
+    const box = document.getElementById('response-box');
+    box.textContent = JSON.stringify(data, null, 2);
+    box.className = 'response-box';
+
+    const badge = document.getElementById('status-badge');
+    badge.textContent = `${res.status} ${res.ok ? 'OK' : 'Error'}`;
+    badge.className = `status-badge ${res.ok ? 'status-ok' : 'status-err'}`;
+
+  } catch (err) {
+    const box = document.getElementById('response-box');
+    box.textContent = `❌ Could not connect to server.\n\nMake sure the backend is running:\n  node server.js`;
+    box.className = 'response-box';
+  } finally {
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('send-btn').textContent = 'Send Request';
+  }
+}
+
+// Init
+updateTokenBar();
+</script>
+</body>
+</html>

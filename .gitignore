@@ -1,0 +1,20 @@
+# Backend
+parking-backend/node_modules/
+parking-backend/parking.db
+parking-backend/parking.db-shm
+parking-backend/parking.db-wal
+
+# Flutter
+parking-app/.dart_tool/
+parking-app/build/
+parking-app/.flutter-plugins
+parking-app/.flutter-plugins-dependencies
+parking-app/android/.gradle/
+parking-app/android/local.properties
+parking-app/android/app/debug/
+parking-app/android/app/release/
+parking-app/ios/Pods/
+parking-app/ios/.symlinks/
+
+# macOS
+.DS_Store
